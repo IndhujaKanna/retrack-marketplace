@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -20,22 +19,20 @@ export type CartItem = {
   qty: number;
 };
 
-/* ---------------- IMAGE NORMALIZER (🔥 FIX) ---------------- */
+/* ---------------- IMAGE NORMALIZER (UNCHANGED LOGIC) ---------------- */
 function getSafeImage(image?: string) {
   if (!image || image.trim() === "") {
     return "/placeholder.png";
   }
 
-  // already full URL (backend image)
   if (image.startsWith("http")) {
     return image;
   }
 
-  // filename only → backend uploads folder
   return `${API_BASE}/uploads/products/${image}`;
 }
 
-/* ---------------- SAFE ADD TO CART ---------------- */
+/* ---------------- SAFE ADD TO CART (UNCHANGED) ---------------- */
 export function addToCart(item: Omit<CartItem, "qty">) {
   if (typeof window === "undefined") return;
 
@@ -44,7 +41,6 @@ export function addToCart(item: Omit<CartItem, "qty">) {
   );
 
   const safeImage = getSafeImage(item.image);
-
   const existing = cart.find(c => c.id === item.id);
 
   if (existing) {
@@ -73,7 +69,6 @@ export default function CartPage() {
       localStorage.getItem("cart") || "[]"
     );
 
-    // 🔥 normalize images for old cart items
     const fixed = stored.map(item => ({
       ...item,
       image: getSafeImage(item.image),
@@ -115,7 +110,6 @@ export default function CartPage() {
     0
   );
 
-  /* ---------------- UI (UNCHANGED) ---------------- */
   return (
     <main className="max-w-6xl mx-auto px-6 py-12 text-white">
       <h1 className="text-3xl font-bold mb-2">Your Cart</h1>
@@ -135,27 +129,20 @@ export default function CartPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-2 space-y-6">
+          {/* CART ITEMS */}
+          <div className="md:col-span-2 space-y-4">
             {items.map(item => (
               <div
-                key={`${item.id}`}
-                className="flex gap-4 bg-slate-900 rounded-lg p-4"
+                key={item.id}
+                className="bg-slate-900 rounded-lg p-5 flex flex-col sm:flex-row gap-4"
               >
-                <div className="relative w-28 h-28 bg-black rounded">
-                  <Image
-                    src={item.image}
-                    alt={item.title}
-                    fill
-                    unoptimized
-                    className="object-contain"
-                    sizes="112px"
-                  />
-                </div>
-
+                {/* PRODUCT INFO */}
                 <div className="flex-1">
-                  <h3 className="font-semibold">{item.title}</h3>
+                  <h3 className="font-semibold text-lg">
+                    {item.title}
+                  </h3>
 
-                  <div className="flex gap-2 mt-1">
+                  <div className="flex gap-2 mt-2">
                     <span className="text-xs bg-blue-800 px-2 py-0.5 rounded">
                       Grade {item.grade}
                     </span>
@@ -164,7 +151,8 @@ export default function CartPage() {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-4">
+                  {/* QTY CONTROLS */}
+                  <div className="mt-4 flex items-center gap-3">
                     <button
                       onClick={() => decreaseQty(item.id)}
                       className="px-3 py-1 bg-gray-700 rounded"
@@ -172,7 +160,9 @@ export default function CartPage() {
                       −
                     </button>
 
-                    <span>{item.qty}</span>
+                    <span className="min-w-[20px] text-center">
+                      {item.qty}
+                    </span>
 
                     <button
                       onClick={() => increaseQty(item.id)}
@@ -183,21 +173,23 @@ export default function CartPage() {
 
                     <button
                       onClick={() => removeItem(item.id)}
-                      className="ml-auto bg-red-500 text-sm text-white rounded-lg py-2 px-2"
+                      className="ml-auto text-sm bg-red-500 px-3 py-1.5 rounded-lg"
                     >
                       Remove
                     </button>
                   </div>
                 </div>
 
-                <div className="text-right font-semibold">
+                {/* PRICE */}
+                <div className="font-semibold text-lg self-end sm:self-center">
                   ₹{(item.price * item.qty).toLocaleString()}
                 </div>
               </div>
             ))}
           </div>
 
-          <div className="bg-slate-900 rounded-lg p-6 space-y-4">
+          {/* ORDER SUMMARY */}
+          <div className="bg-slate-900 rounded-lg p-6 space-y-4 h-fit">
             <h2 className="text-xl font-semibold">Order Summary</h2>
 
             <div className="flex justify-between text-gray-300">
